@@ -1,3 +1,18 @@
+[dataset]
+# Select a dataset (images/ and labels/) or a parent containing multiple datasets.
+# Use data/input, D:/datasets, or //server/share/datasets. Forward slashes need no TOML escaping.
+# input_dir = "data/input"
+input_dir = "//172.16.10.222/project/2026/周晨项目/MSP-260801001（越南富士康）/train/Process1/Phase2"
+
+[video]
+# Project-relative, absolute, or network path to trained .pt weights.
+model = "//172.16.10.222/project/2026/周晨项目/MSP-260801001（越南富士康）/train/Process1/Phase2/train/weights/best.pt"
+# Video file or folder (recursive); project-relative, absolute, or network path.
+# Folder formats: mp4, avi, mov, mkv, m4v, mpeg, mpg, wmv, webm, ts.
+input_video = "//172.16.10.222/project/2026/周晨项目/MSP-260801001（越南富士康）/视频/工位1"
+# Project-relative, absolute, or network folder for rendered videos.
+output_video_folder = "data/output/OK"
+
 [logging]
 # DEBUG < PERF < INFO < WARNING < ERROR < CRITICAL
 level = "INFO"

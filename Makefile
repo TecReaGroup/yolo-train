@@ -1,15 +1,20 @@
 UV ?= uv
 
-.PHONY: install train app camera
+.PHONY: install train train-v8n app camera video
 
 install:
 	$(UV) sync --locked
 
-train:
-	$(UV) run --no-sync python -m yolo_train train
-
 app:
 	$(UV) run --no-sync python -m yolo_train app
 
+train: train-v8n
+
+train-v8n:
+	$(UV) run --no-sync python -m yolo_train train
+
 camera:
 	$(UV) run --no-sync python -m yolo_train camera
+
+video:
+	$(UV) run --no-sync python -m yolo_train video

@@ -1,12 +1,9 @@
-"""Read local YOLO detection annotations without modifying source files."""
+"""Browse and maintain local YOLO image and annotation pairs."""
 
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from yolo_train.config import PROJECT_DIRECTORY
-
-INPUT_DIRECTORY = PROJECT_DIRECTORY / "data" / "input"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
 
@@ -46,10 +43,25 @@ class Dataset:
         ))
         return cls(directory, names, images)
 
+    def annotation_path(self, image: Path) -> Path:
+        """Map an image to its annotation, preserving nested directories."""
+        relative = image.relative_to(self.directory / "images")
+        return (self.directory / "labels" / relative).with_suffix(".txt")
+
+    def delete_image(self, image: Path) -> None:
+        """Delete the image and its annotation unless the label file is shared."""
+        label = self.annotation_path(image)
+        image.unlink()
+        if label == self.directory / "labels" / "labels.txt":
+            return
+        if any(p.suffix.lower() in IMAGE_SUFFIXES and self.annotation_path(p) == label
+               and p.is_file() for p in image.parent.iterdir()):
+            return
+        label.unlink(missing_ok=True)
+
     def read_annotations(self, image: Path) -> tuple[list[Detection], str]:
         """Read boxes, reporting missing files and rejecting malformed labels."""
-        relative = image.relative_to(self.directory / "images")
-        label = (self.directory / "labels" / relative).with_suffix(".txt")
+        label = self.annotation_path(image)
         if not label.exists():
             return [], "缺少标注文件"
         boxes = []

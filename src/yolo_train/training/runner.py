@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from yolo_train.config import CONFIG_PATH, PROJECT_DIRECTORY
+from yolo_train.dataset import discover_datasets
 
-INPUT_DIRECTORY = PROJECT_DIRECTORY / "data" / "input"
 TEMP_DIRECTORY = PROJECT_DIRECTORY / "temp"
 RUNTIME_DIRECTORY = TEMP_DIRECTORY / "runtime"
 CONFIG_DIRECTORY = TEMP_DIRECTORY / "config"
@@ -71,8 +71,8 @@ def prepare_dataset(source: Path, workspace: Path, fraction: float, seed: int) -
     return specification
 
 
-def train_yolov8n() -> None:
-    """Train each immediate input directory with fresh pretrained weights."""
+def train_yolov8n(input_dir: Path) -> None:
+    """Train each discovered dataset with fresh pretrained weights."""
     with CONFIG_PATH.open("rb") as config_file:
         training = tomllib.load(config_file)["training"]
     for key in ("epochs", "imgsz", "batch", "workers", "seed"):
@@ -83,9 +83,9 @@ def train_yolov8n() -> None:
     fraction = training["validation_fraction"]
     if not isinstance(fraction, (int, float)) or not 0 < fraction < 1:
         raise ValueError("training.validation_fraction must be between 0 and 1")
-    datasets = sorted(directory for directory in INPUT_DIRECTORY.iterdir() if directory.is_dir())
+    datasets = discover_datasets(input_dir)
     if not datasets:
-        raise ValueError("data/input contains no dataset directories")
+        raise ValueError(f"{input_dir} contains no dataset directories")
     for directory in (RUNTIME_DIRECTORY, CONFIG_DIRECTORY, MODEL_PATH.parent):
         directory.mkdir(parents=True, exist_ok=True)
     # Ultralytics appends its own directory and falls back to CWD if the parent is absent.
